@@ -62,7 +62,7 @@
             matRipple
             [matRippleUnbounded]="false"
             class="files__object"
-            [ngClass]="[file.successful]">
+            [ngClass]="[file.successful ?? 'files__object--unknown']">
             <img [src]="file.thumbnail$ | async" class="files__icon" />
             <div class="files__info">
               <span class="files__info-value">

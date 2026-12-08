@@ -83,11 +83,16 @@ export class FilesOctoprintService implements FilesService {
         }),
         map((directory: Directory) => {
           if (folderPath === '/') {
-            const localCount = _.sumBy(_.concat(directory.files, directory.folders), (fileOrFolder: File & Folder) =>
+            const fileList = _.concat(directory.files, directory.folders);
+            // OctoPrint 2.0 renamed the printer's SD card storage from "sdcard" to "printer"
+            const sdCardOrigin = fileList.some(fileOrFolder => fileOrFolder.origin === 'printer')
+              ? 'printer'
+              : 'sdcard';
+            const localCount = _.sumBy(fileList, (fileOrFolder: File & Folder) =>
               fileOrFolder.origin === 'local' ? 1 : 0,
             );
-            const sdCardCount = _.sumBy(_.concat(directory.files, directory.folders), (fileOrFolder: File & Folder) =>
-              fileOrFolder.origin === 'sdcard' ? 1 : 0,
+            const sdCardCount = _.sumBy(fileList, (fileOrFolder: File & Folder) =>
+              fileOrFolder.origin === sdCardOrigin ? 1 : 0,
             );
 
             if (localCount > 0 && sdCardCount > 0) {
@@ -99,8 +104,8 @@ export class FilesOctoprintService implements FilesService {
                   size: undefined,
                 },
                 {
-                  origin: 'sdcard',
-                  path: '/sdcard',
+                  origin: sdCardOrigin,
+                  path: '/' + sdCardOrigin,
                   name: $localize`:@@sdcard:sdcard`,
                   size: undefined,
                 },
